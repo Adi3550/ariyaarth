@@ -1,0 +1,1 @@
+function e(e){document.dispatchEvent(new CustomEvent(`track`,{detail:e}))}function t(){document.addEventListener(`click`,t=>{let n=t.target.closest?.(`a`);n&&(n.href.startsWith(`https://wa.me/`)?e(`whatsapp_click`):n.href.startsWith(`tel:`)?e(`call_click`):n.pathname.endsWith(`/catalogue.pdf`)&&e(`catalogue_download`))})}export{t as n,e as t};
