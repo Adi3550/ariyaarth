@@ -57,8 +57,6 @@ ul.plain, ol.plain { list-style: none; margin: 0; padding: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 14px; }
 @media (max-width: 599px) { .btn.wide, .row .btn { width: 100%; } }
 
-.need { background: #e3e8ef; color: #26344f; padding: 1px 6px; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.grey .need { background: #fff; }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, legend, .field-label { font-size: 16px; font-weight: 600; }
@@ -71,7 +69,6 @@ textarea { resize: vertical; }
 .label::before, .label::after { content: ''; border-left: 4px dashed #fff; margin-block: 8px; }
 .label > div { padding: 14px 18px; font-size: 15px; line-height: 1.4; }
 .label b { display: block; font: 700 clamp(20px, 1.7vw, 24px)/1.15 var(--head); font-stretch: 112%; }
-.label .need { background: none; color: inherit; padding: 0; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 28px 14px; }
 @media (min-width: 700px) { .cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 24px; } }

@@ -3,6 +3,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/public-sans/wght.css';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import { getProducts } from '../lib/catalogue';
 import { LIVE, site, whatsappLink } from '../data/site';
 
 interface Props {
@@ -23,6 +24,7 @@ const nav = [
   ['/about/', 'About'],
   ['/contact/', 'Contact'],
 ];
+const hasProducts = (await getProducts()).length > 0;
 const here = Astro.url.pathname;
 const business = {
   '@context': 'https://schema.org',
@@ -42,7 +44,7 @@ const business = {
     postalCode: site.address.postcode,
     addressCountry: 'IN',
   },
-  ...(site.hours && { openingHours: site.hours.schema }),
+  openingHours: site.hours.schema,
 };
 const socials = [
   [site.facebook, 'Facebook'],
@@ -72,7 +74,7 @@ const socials = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {!LIVE && <p class="test">Test version. Sample products and gaps are marked.</p>}
+    {!LIVE && <p class="test">Test version with sample products.</p>}
     <header class="site">
       <a class="logo" href="/"><img src="/brand/horizontal-navy.svg" alt="AriyaArth home" width="178" height="35" /></a>
       <nav aria-label="Main" id="menu">
@@ -94,7 +96,7 @@ const socials = [
         <a href="/"><img src="/brand/horizontal-white.svg" alt="AriyaArth home" width="204" height="40" loading="lazy" /></a>
         <nav aria-label="Footer">
           {nav.map(([href, text]) => <a href={href}>{text}</a>)}
-          <a href="/catalogue.pdf" download="AriyaArth-catalogue.pdf">Catalogue (PDF)</a>
+          {hasProducts && <a href="/catalogue.pdf" download="AriyaArth-catalogue.pdf">Catalogue (PDF)</a>}
           <a href="/privacy/">Privacy policy</a>
           {socials.map(([href, text]) => <a href={href}>{text}</a>)}
         </nav>

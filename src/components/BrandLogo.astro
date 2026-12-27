@@ -1,0 +1,9 @@
+---
+import type { brands } from '../data/site';
+const { brand } = Astro.props as { brand: (typeof brands)[number] };
+---
+<img src={brand.logo.src} alt={brand.name} width={brand.logo.width} height={brand.logo.height} loading="lazy" />
+<style>
+  /* The logo files have a white ground. Multiply lets the grey band show through it. */
+  img { width: 100%; height: 100%; object-fit: contain; object-position: left center; mix-blend-mode: multiply; }
+</style>

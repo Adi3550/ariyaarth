@@ -5,12 +5,12 @@ Static site built with [Astro](https://astro.build). Products, photos and click 
     npm install
     npm run dev          # work on it
     npm test             # search, enquiry list and database access rules
-    npm run build        # test version: sample products, gaps marked, hidden from Google
-    npm run build:live   # live version: stops with a message while anything is still needed from the owner
+    npm run build        # test version: sample products, hidden from Google
+    npm run build:live   # live version: real products only
 
 ## Where things are
 
-- `src/data/site.ts`: phone numbers, address, hours, brands, categories, delivery towns, terms. Fill the `null` values to close the gaps.
+- `src/data/site.ts`: phone numbers, address, hours, brands, categories, delivery towns, terms. Parts with a `null` value are left out of the site.
 - `src/data/sample-products.json`: samples for the test version only. They never appear in the live version.
 - `src/pages`: one file per page. `catalogue.pdf.ts` builds the PDF from the same products.
 - `supabase/schema.sql`: tables and who may do what.

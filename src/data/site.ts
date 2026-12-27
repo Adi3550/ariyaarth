@@ -1,5 +1,4 @@
-// Facts about the business. `null` means the owner has not confirmed it yet:
-// the test site marks the gap, and the live build stops until it is filled in.
+// Facts about the business. `null` means the owner has not given it: the site leaves that part out.
 
 export const LIVE = process.env.SITE_MODE === 'live';
 
@@ -25,10 +24,10 @@ export const site = {
   formKey: '184edbd7-7fd7-4f72-853a-318c185b6399',
 
   // From the owner's previous website
-  hours: { text: '9 am to 8 pm', schema: 'Mo-Sa 09:00-20:00' } as null | { text: string; schema: string },
-  minimumOrder: 'Minimum quantities apply to some products.' as null | string,
+  hours: { text: '9 am to 8 pm', schema: 'Mo-Sa 09:00-20:00' },
+  minimumOrder: 'Minimum quantities apply to some products.',
 
-  // Waiting for the owner
+  // Left out until the owner gives them
   payment: null as null | string,
   returns: null as null | string,
   delivery: null as null | string,
@@ -42,12 +41,12 @@ export const site = {
 
 export const fullAddress = `${site.address.street}, ${site.address.locality}, ${site.address.region} ${site.address.postcode}`;
 
-// `status` is what the owner confirms, for example "Authorised distributor". Never guess it.
-export const brands: { name: string; status: string | null }[] = [
-  { name: 'Van Heusen', status: null },
-  { name: 'Macroman', status: null },
-  { name: 'Bodycare', status: null },
-  { name: 'Reebok', status: null },
+// The owner confirmed on 27 December 2026: authorised distributor for all four, with permission to use the logos.
+export const brands = [
+  { name: 'Van Heusen', logo: { src: '/brands/van-heusen.webp', width: 256, height: 161 } },
+  { name: 'Macroman', logo: { src: '/brands/macroman.webp', width: 524, height: 93 } },
+  { name: 'Bodycare', logo: { src: '/brands/bodycare.webp', width: 240, height: 189 } },
+  { name: 'Reebok', logo: { src: '/brands/reebok.webp', width: 410, height: 206 } },
 ];
 
 export const categories = [
@@ -61,13 +60,7 @@ export const categories = [
   { slug: 'handkerchiefs', name: 'Handkerchiefs', photo: 'handkerchiefs', alt: 'Four folded handkerchiefs', focus: '50% 50%' },
 ] as const;
 
-// A town page goes live only when it has its own real details.
-export const towns: { slug: string; name: string; details: null | { days: string; charge: string; notes: string } }[] = [
-  { slug: 'panjim', name: 'Panjim', details: null },
-  { slug: 'mapusa', name: 'Mapusa', details: null },
-  { slug: 'margao', name: 'Margao', details: null },
-  { slug: 'vasco', name: 'Vasco', details: null },
-];
+export const towns = ['Panjim', 'Mapusa', 'Margao', 'Vasco'];
 
 export const steps = [
   { title: 'Choose', text: 'Add products and quantities to your enquiry list.' },

@@ -3,12 +3,11 @@ import Page from '../layouts/Page.astro';
 import Photo from '../components/Photo.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
-import OwnerPhoto from '../components/OwnerPhoto.astro';
-import Need from '../components/Need.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import Steps from '../components/Steps.astro';
 import Showroom from '../components/Showroom.astro';
 import Enquire from '../components/Enquire.astro';
-import { LIVE, brands, categories, site, towns, whatsappLink } from '../data/site';
+import { brands, categories, site, towns, whatsappLink } from '../data/site';
 import { getProducts } from '../lib/catalogue';
 
 const fresh = (await getProducts()).filter((p) => p.is_new).slice(0, 4);
@@ -26,14 +25,13 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
     </div>
     <div class="pic">
       <img src="/photos/tshirts-1024.webp" srcset="/photos/tshirts-480.webp 480w, /photos/tshirts-1024.webp 1024w" sizes="(min-width: 900px) 54vw, 100vw" width="1024" height="1024" alt="Folded crew-neck T-shirts in six colours on a wooden table" fetchpriority="high" />
-      <div class="label"><div><b>Wholesale only</b>{site.minimumOrder ?? <Need what="minimum order" />}</div></div>
+      <div class="label"><div><b>Wholesale only</b>{site.minimumOrder}</div></div>
     </div>
   </section>
 
   <section class="grey"><div class="wrap brands">
-    <h2>Brands on our shelves</h2>
-    <ul class="plain">{brands.map((b) => <li class="name">{b.name}</li>)}</ul>
-    {brands.some((b) => !b.status) && <p class="small"><Need what="which brands you are authorised for, and logo permission" /></p>}
+    <h2>Authorised distributor for</h2>
+    <ul class="plain">{brands.map((b) => <li><BrandLogo brand={b} /></li>)}</ul>
   </div></section>
 
   <section class="band"><div class="wrap">
@@ -42,7 +40,7 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
       {categories.map((c) => (
         <li class={['t-shirts', 'trackpants', 'joggers', 'shorts'].includes(c.slug) ? 'big' : 'line'}>
           <a href={`/category/${c.slug}/`}>
-            <span class="thumb"><Photo photo={c.photo ? pic(c.photo) : null} alt="" sizes="(min-width: 900px) 24vw, 76px" focus={c.focus} ratio="auto" empty="Photo" /></span>
+            <span class="thumb"><Photo photo={c.photo ? pic(c.photo) : null} alt="" sizes="(min-width: 900px) 24vw, 76px" focus={c.focus} ratio="auto" empty="" /></span>
             <span class="name">{c.name}</span><Icon name="arrow" />
           </a>
         </li>
@@ -60,18 +58,18 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
   <section class="on-navy band"><div class="wrap how">
     <h2>How ordering works</h2>
     <Steps />
-    <p class="small">No online payment. <a href="/how-to-order/" style="color:#fff">Payment, delivery and returns</a></p>
+    <p class="small">You do not pay on this website. <a href="/how-to-order/" style="color:#fff">More about ordering</a></p>
   </div></section>
 
   <section class="band"><div class="wrap two">
     <div class="stack" style="align-items:stretch">
       <h2>Where we deliver</h2>
-      <ul class="plain towns">{towns.map((t) => <li class="name"><a href={t.details || !LIVE ? `/delivery/${t.slug}/` : '/how-to-order/#delivery'}>{t.name}</a></li>)}</ul>
-      {!site.delivery && <p class="small"><Need what="delivery days, charges and other towns" /></p>}
+      <ul class="plain towns">{towns.map((t) => <li class="name">{t}</li>)}</ul>
+      <p class="soft">Shop somewhere else in Goa? <a href={whatsappLink('Hello AriyaArth, do you deliver to my town?')}>Ask us on WhatsApp</a>.</p>
     </div>
     <div class="stack">
       <h2>Visit the showroom</h2>
-      <OwnerPhoto src={site.showroomPhoto} alt="The AriyaArth showroom in Chimbel" what="a photo of your showroom" ratio="16/8" />
+      {site.showroomPhoto && <img src={site.showroomPhoto} alt="The AriyaArth showroom in Chimbel" loading="lazy" style="width:100%;aspect-ratio:16/8;object-fit:cover" />}
       <Showroom />
     </div>
   </div></section>
@@ -96,8 +94,9 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
 
   .brands { padding-block: 32px; display: flex; flex-direction: column; gap: 18px; }
   .brands h2 { font-size: 24px; }
-  .brands ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (min-width: 900px) { .brands { padding-block: 44px; } .brands ul { display: flex; justify-content: space-between; } .brands .name { font-size: 30px; } }
+  .brands ul { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+  .brands li { height: 64px; max-width: 150px; }
+  @media (min-width: 900px) { .brands { padding-block: 44px; gap: 28px; } .brands ul { grid-template-columns: repeat(4, 1fr); } .brands li { height: 84px; max-width: 200px; } }
 
   .cats { margin-top: 14px; }
   .cats a { display: grid; grid-template-columns: 76px 1fr 24px; gap: 16px; align-items: center; min-height: 92px; border-bottom: 1px solid var(--line); text-decoration: none; }
@@ -115,7 +114,5 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
   }
   .after { padding-top: 0; }
   .how { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 44px); }
-  .towns li { font-size: clamp(24px, 2.4vw, 34px); border-bottom: 1px solid var(--line); }
-  .towns a { display: block; padding: 12px 0; text-decoration: none; }
-  .towns a:hover { text-decoration: underline; }
+  .towns li { font-size: clamp(24px, 2.4vw, 34px); padding: 12px 0; border-bottom: 1px solid var(--line); }
 </style>

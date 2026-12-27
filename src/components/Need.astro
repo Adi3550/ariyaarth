@@ -1,7 +1,0 @@
----
-// Marks a fact only the owner can give. The live build refuses to run while any remain.
-import { LIVE } from '../data/site';
-const { what } = Astro.props as { what: string };
-if (LIVE) throw new Error(`Cannot build the live site. Still needed from the owner: ${what}`);
----
-<span class="need">[NEED FROM OWNER: {what}]</span>
