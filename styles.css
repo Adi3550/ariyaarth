@@ -92,3 +92,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 768px) {
   .hero { padding-top: 100px !important; }
 }
+
+.logo-full{height:40px;width:auto;display:block;}
