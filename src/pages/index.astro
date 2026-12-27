@@ -26,7 +26,7 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
     </div>
     <div class="pic">
       <img src="/photos/tshirts-1024.webp" srcset="/photos/tshirts-480.webp 480w, /photos/tshirts-1024.webp 1024w" sizes="(min-width: 900px) 54vw, 100vw" width="1024" height="1024" alt="Folded crew-neck T-shirts in six colours on a wooden table" fetchpriority="high" />
-      <div class="label"><div><b>Wholesale only</b>Minimum order: {site.minimumOrder ?? <Need what="minimum order" />}</div></div>
+      <div class="label"><div><b>Wholesale only</b>{site.minimumOrder ?? <Need what="minimum order" />}</div></div>
     </div>
   </section>
 

@@ -24,9 +24,11 @@ export const site = {
   // Web3Forms access keys are public by design: they only allow sending mail to the owner.
   formKey: '184edbd7-7fd7-4f72-853a-318c185b6399',
 
+  // From the owner's previous website
+  hours: { text: '9 am to 8 pm', schema: 'Mo-Sa 09:00-20:00' } as null | { text: string; schema: string },
+  minimumOrder: 'Minimum quantities apply to some products.' as null | string,
+
   // Waiting for the owner
-  hours: null as null | { text: string; schema: string }, // e.g. { text: '10 am to 6 pm', schema: 'Mo-Sa 10:00-18:00' }
-  minimumOrder: null as null | string,
   payment: null as null | string,
   returns: null as null | string,
   delivery: null as null | string,
@@ -53,7 +55,7 @@ export const categories = [
   { slug: 'trackpants', name: 'Trackpants', photo: 'trackpants', alt: 'Navy trackpants on a hanger', focus: '40% 50%' },
   { slug: 'joggers', name: 'Joggers', photo: 'joggers', alt: 'Folded grey joggers', focus: '50% 60%' },
   { slug: 'shorts', name: 'Shorts', photo: 'shorts', alt: 'Folded shorts in four colours', focus: '50% 60%' },
-  { slug: 'innerwear', name: 'Innerwear', photo: null, alt: '', focus: '50% 50%' },
+  { slug: 'innerwear', name: 'Innerwear', photo: 'innerwear', alt: 'Folded innerwear on a shelf', focus: '50% 50%' },
   { slug: 'sportswear', name: 'Sportswear', photo: null, alt: '', focus: '50% 50%' },
   { slug: 'socks', name: 'Socks', photo: 'socks', alt: 'Pairs of patterned socks on a table', focus: '20% 60%' },
   { slug: 'handkerchiefs', name: 'Handkerchiefs', photo: 'handkerchiefs', alt: 'Four folded handkerchiefs', focus: '50% 50%' },

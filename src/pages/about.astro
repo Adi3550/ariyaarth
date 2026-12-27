@@ -10,7 +10,7 @@ import { site } from '../data/site';
   <section class="band"><div class="wrap two">
     <div class="stack">
       <h1>About AriyaArth</h1>
-      <p class="lead">We are a wholesale garment distributor in Chimbel, Panjim. We supply retail shops, not individual shoppers.</p>
+      <p class="lead">We are a wholesale garment distributor in Chimbel, Panjim. We supply garment shops, clothing outlets and independent stores across Goa. We do not sell to individual shoppers.</p>
       {site.story ? site.story.map((p) => <p>{p}</p>) : <p><Need what="your story: when and how the business started, and who runs it" /></p>}
       <h2 style="font-size:28px;margin-top:16px">Our team</h2>
       <p>{site.team ?? <Need what="names and roles, with permission to show them" />}</p>
