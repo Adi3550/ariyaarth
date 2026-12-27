@@ -1,4 +1,5 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import Page from '../layouts/Page.astro';
 import BrandLogo from '../components/BrandLogo.astro';
 import Card from '../components/Card.astro';
@@ -8,9 +9,8 @@ import { getProducts } from '../lib/catalogue';
 const products = await getProducts();
 ---
 <Page title="Brands we supply to shops in Goa" description={`Wholesale ${brands.map((b) => b.name).join(', ')} garments for retail shops in Goa from the AriyaArth showroom in Chimbel.`}>
+  <PageHead title="Brands"><p class="lead">We are an authorised distributor for these four brands. Tell us the brand and sizes your shop sells and we will confirm what is in stock.</p></PageHead>
   <section class="band"><div class="wrap">
-    <h1>Brands</h1>
-    <p class="lead" style="margin:16px 0 28px">We are an authorised distributor for these four brands. Tell us the brand and sizes your shop sells and we will confirm what is in stock.</p>
     <ul class="plain">
       {brands.map((b) => {
         const mine = products.filter((p) => p.brand === b.name);

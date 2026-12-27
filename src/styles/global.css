@@ -43,13 +43,14 @@ ul.plain, ol.plain { list-style: none; margin: 0; padding: 0; }
 .stack > * { max-width: 100%; }
 .lead { font-size: clamp(18px, 1.6vw, 21px); color: var(--soft); max-width: 34em; }
 .soft { color: var(--soft); }
-.on-navy .soft { color: #dce3ec; }
+.on-navy .soft, .on-navy .lead { color: #dce3ec; }
 .small { font-size: 16px; }
 .two { display: grid; gap: 44px; }
 @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; gap: 96px; align-items: start; } }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 24px; border: 2px solid var(--navy); background: #fff; color: var(--navy); font: 600 17px/1.2 var(--body); text-decoration: none; text-align: center; cursor: pointer; }
 .btn.navy { background: var(--navy); color: #fff; }
+.btn.clear { background: none; border-color: #fff; color: #fff; }
 .btn.wa { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
 .btn:hover { text-decoration: underline; }
 .btn[disabled] { opacity: .6; cursor: wait; }

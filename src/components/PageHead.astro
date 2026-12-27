@@ -1,0 +1,15 @@
+---
+// The navy opening of an inner page. The slot holds a line of text or buttons.
+const { title } = Astro.props as { title: string };
+---
+<section class="on-navy head"><div class="wrap">
+  <slot name="above" />
+  <h1>{title}</h1>
+  <slot />
+</div></section>
+<style>
+  .head { padding-block: clamp(36px, 6vw, 88px); }
+  .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .head :global(a:not(.btn)) { color: #fff; }
+  h1 { font-size: clamp(40px, 5.6vw, 76px); }
+</style>

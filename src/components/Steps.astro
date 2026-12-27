@@ -1,7 +1,8 @@
 ---
 import { steps } from '../data/site';
+const { pairs = false } = Astro.props as { pairs?: boolean };
 ---
-<ol class="plain">
+<ol class:list={['plain', { pairs }]}>
   {steps.map((s, i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{s.title}</h3><p class="soft">{s.text}</p></div></li>)}
 </ol>
 <style>
@@ -14,4 +15,5 @@ import { steps } from '../data/site';
     li { display: flex; flex-direction: column; gap: 14px; padding: 20px 0 0; }
     .n { font-size: 40px; }
   }
+  @media (min-width: 900px) { ol.pairs { grid-template-columns: 1fr 1fr; gap: 36px 40px; } }
 </style>
