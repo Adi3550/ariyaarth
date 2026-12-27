@@ -1,0 +1,7 @@
+---
+import Need from './Need.astro';
+import { fullAddress, site } from '../data/site';
+---
+<p style="font-size:18px">{fullAddress}</p>
+<p class="small">Monday to Saturday{site.hours ? `, ${site.hours.text}` : '. '}{!site.hours && <Need what="opening hours" />}</p>
+<a class="btn wide" href={site.directions}>Get directions</a>

@@ -1,0 +1,17 @@
+---
+import { steps } from '../data/site';
+---
+<ol class="plain">
+  {steps.map((s, i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{s.title}</h3><p class="soft">{s.text}</p></div></li>)}
+</ol>
+<style>
+  ol { display: grid; }
+  li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 18px 0; border-top: 1px solid #5c6c8c; }
+  .n { font: 700 28px/1 var(--head); font-stretch: 112%; }
+  h3 { margin-bottom: 6px; }
+  @media (min-width: 900px) {
+    ol { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+    li { display: flex; flex-direction: column; gap: 14px; padding: 20px 0 0; }
+    .n { font-size: 40px; }
+  }
+</style>

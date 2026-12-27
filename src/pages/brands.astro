@@ -1,0 +1,29 @@
+---
+import Page from '../layouts/Page.astro';
+import Need from '../components/Need.astro';
+import Card from '../components/Card.astro';
+import Enquire from '../components/Enquire.astro';
+import { brands } from '../data/site';
+import { getProducts } from '../lib/catalogue';
+const products = await getProducts();
+---
+<Page title="Brands we supply to shops in Goa" description={`Wholesale ${brands.map((b) => b.name).join(', ')} garments for retail shops in Goa from the AriyaArth showroom in Chimbel.`}>
+  <section class="band"><div class="wrap">
+    <h1>Brands</h1>
+    <p class="lead" style="margin:16px 0 28px">Tell us the brand and sizes your shop sells and we will confirm what is in stock.</p>
+    <ul class="plain">
+      {brands.map((b) => {
+        const mine = products.filter((p) => p.brand === b.name);
+        return <li><div class="head"><h2>{b.name}</h2><p>{b.status ?? <Need what={`your status for ${b.name}, and logo permission`} />}</p></div>
+          {mine.length > 0 && <ul class="plain cards">{mine.map((p) => <Card product={p} />)}</ul>}</li>;
+      })}
+    </ul>
+  </div></section>
+  <Enquire heading="Looking for a brand?" />
+</Page>
+<style>
+  li { border-top: 2px solid var(--navy); padding: 22px 0; }
+  .cards li { border: 0; padding: 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+  .cards { margin-top: 20px; }
+</style>

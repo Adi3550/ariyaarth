@@ -1,0 +1,16 @@
+---
+import Page from '../../layouts/Page.astro';
+import Browse from '../../components/Browse.astro';
+import { categories } from '../../data/site';
+import { getProducts } from '../../lib/catalogue';
+export const getStaticPaths = () => categories.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+const { c } = Astro.props;
+const products = (await getProducts()).filter((p) => p.category === c.slug);
+---
+<Page title={`Wholesale ${c.name.toLowerCase().replace('t-shirts', 'T-shirts')} in Goa`} description={`${c.name} in bulk for retail shops in Goa. See sizes, colours and pack quantities, then ask AriyaArth for wholesale prices on WhatsApp.`} message={`Hello AriyaArth, please send me wholesale prices for ${c.name.toLowerCase()}.`}>
+  <section class="band"><div class="wrap">
+    <p class="small"><a href="/products/">All products</a></p>
+    <h1 style="margin:8px 0 28px">{c.name}</h1>
+    <Browse products={products} inCategory />
+  </div></section>
+</Page>

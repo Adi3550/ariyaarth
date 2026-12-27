@@ -1,0 +1,84 @@
+---
+import Page from '../../layouts/Page.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import { categories, whatsappLink } from '../../data/site';
+import { getProducts, stockLabel, type Product } from '../../lib/catalogue';
+export async function getStaticPaths() {
+  return (await getProducts()).map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const cat = categories.find((c) => c.slug === p.category);
+const ask = `Hello AriyaArth, please send me the wholesale price for ${p.name}.`;
+const facts = [
+  ['Pack quantity', p.pack_quantity ? `${p.pack_quantity} pieces` : 'Ask us'],
+  ['Minimum order', p.minimum_order ?? 'Ask us'],
+  ['Availability', stockLabel[p.stock]],
+  ['Brand', p.brand ?? 'Ask us'],
+  ['For', p.gender],
+].filter(([, v]) => v);
+---
+<Page title={`${p.name}, wholesale`} description={`${p.name}${p.brand ? ` by ${p.brand}` : ''}, for retail shops in Goa.${p.sizes.length ? ` Sizes ${p.sizes.join(', ')}.` : ''} Ask AriyaArth for the wholesale price on WhatsApp.`} image={p.photos[0]?.src} message={ask}>
+  <section class="band"><div class="wrap">
+    <p class="small"><a href="/products/">All products</a>{cat && <> / <a href={`/category/${cat.slug}/`}>{cat.name}</a></>}</p>
+    <div class="item">
+      <div>
+        <div class="gallery" tabindex={p.photos.length > 1 ? 0 : undefined} role={p.photos.length > 1 ? 'region' : undefined} aria-label={p.photos.length > 1 ? 'Product photos' : undefined}>
+          {(p.photos.length ? p.photos : [null]).map((ph, i) => (
+            <div id={`photo-${i + 1}`}><Photo photo={ph} alt={`${p.name}${p.photos.length > 1 ? `, photo ${i + 1} of ${p.photos.length}` : ''}`} sizes="(min-width: 900px) 50vw, 100vw" ratio="1" eager={i === 0} /></div>
+          ))}
+        </div>
+        {p.photos.length > 1 && <p class="small soft" style="margin-top:8px">Swipe for {p.photos.length} photos</p>}
+      </div>
+      <div class="stack">
+        <h1>{p.name}</h1>
+        {p.description && <p class="lead">{p.description}</p>}
+        <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <a class="btn wa wide" href={whatsappLink(ask)}><Icon name="chat" />Ask for price on WhatsApp</a>
+        <form data-add data-product={JSON.stringify({ slug: p.slug, name: p.name, pack: p.pack_quantity })}>
+          {[['colour', 'Colour', p.colours], ['size', 'Size', p.sizes]].map(([key, label, options]) => (options as string[]).length > 0 && (
+            <fieldset><legend>{label}</legend><div class="chips">
+              {(options as string[]).map((o, i) => <label><input type="radio" name={key as string} value={o} checked={i === 0} /><span>{o}</span></label>)}
+              {(options as string[]).length > 1 && <label><input type="radio" name={key as string} value="" /><span>Mixed</span></label>}
+            </div></fieldset>
+          ))}
+          <div class="field"><label for="packs">{p.pack_quantity ? `Packs of ${p.pack_quantity}` : 'Packs'}</label><input id="packs" name="packs" type="number" inputmode="numeric" min="1" max="9999" value="1" required /></div>
+          <button class="btn navy" type="submit">Add to enquiry list</button>
+          <div role="status"><p class="added opens" data-added hidden>Added. <a href="/enquiry-list/">See your enquiry list</a></p></div>
+        </form>
+      </div>
+    </div>
+  </div></section>
+</Page>
+<script>
+  import { add, read, write } from '../../lib/list';
+  const form = document.querySelector<HTMLFormElement>('[data-add]')!;
+  const added = document.querySelector<HTMLElement>('[data-added]')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const packs = Math.max(1, Math.floor(Number(d.get('packs'))));
+    const base = JSON.parse(form.dataset.product!);
+    const pick = (k: string) => (d.has(k) ? String(d.get(k)) || `mixed ${k}s` : '');
+    write(add(read(), { ...base, colour: pick('colour'), size: pick('size'), packs }));
+    added.hidden = false;
+  });
+</script>
+<style>
+  .item { display: grid; gap: 28px; margin-top: 16px; }
+  @media (min-width: 900px) { .item { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } .item h1 { font-size: 44px; } }
+  .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; }
+  .gallery > div { flex: 0 0 100%; scroll-snap-align: start; }
+  dl { margin: 0; width: 100%; border-top: 1px solid var(--line); }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--soft); } dd { margin: 0; font-weight: 600; text-align: right; }
+  form { display: grid; gap: 20px; width: 100%; padding-top: 10px; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chips label { position: relative; display: block; }
+  .chips input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chips span { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 14px; border: 1px solid var(--field); }
+  .chips input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; }
+  .chips input:focus-visible + span { outline: 3px solid #2f6fa8; outline-offset: 2px; }
+  .added { font-weight: 600; }
+</style>

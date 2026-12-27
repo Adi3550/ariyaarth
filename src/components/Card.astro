@@ -1,0 +1,22 @@
+---
+import type { Product } from '../lib/catalogue';
+import { stockLabel } from '../lib/catalogue';
+import { categories } from '../data/site';
+import Photo from './Photo.astro';
+const { product: p } = Astro.props as { product: Product };
+const cat = categories.find((c) => c.slug === p.category);
+const text = [p.name, cat?.name, p.brand, p.gender, ...p.colours].filter(Boolean).join(' ');
+---
+<li data-card data-text={text} data-category={p.category} data-brand={p.brand ?? ''} data-gender={p.gender ?? ''} data-sizes={p.sizes.join('|')}>
+  <a href={`/products/${p.slug}/`}>
+    <Photo photo={p.photos[0]} alt="" sizes="(min-width: 700px) 300px, 50vw" focus={cat?.focus} />
+    <span class="name">{p.name}</span>
+    <span class="meta">{p.brand && <>{p.brand}<br /></>}{stockLabel[p.stock]}</span>
+  </a>
+</li>
+<style>
+  a { display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+  a:hover .name { text-decoration: underline; }
+  .name { margin-top: 6px; font-size: 19px; }
+  .meta { font-size: 16px; color: var(--soft); }
+</style>

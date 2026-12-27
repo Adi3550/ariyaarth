@@ -1,0 +1,10 @@
+---
+// A product or category photo, or a plain labelled space until a real photo exists.
+interface Props { photo?: { src: string; small: string } | null; alt: string; sizes: string; ratio?: string; focus?: string; eager?: boolean; empty?: string }
+const { photo, alt, sizes, ratio = '4 / 5', focus = '50% 50%', eager = false, empty = 'Photo coming soon' } = Astro.props;
+---
+{photo ? (
+  <img src={photo.src} srcset={`${photo.small} 480w, ${photo.src} 1024w`} sizes={sizes} alt={alt} width="1024" height="1024"
+    loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async"
+    style={`width:100%;aspect-ratio:${ratio};object-fit:cover;object-position:${focus}`} />
+) : <div class="photo" style={`width:100%;aspect-ratio:${ratio}`}>{empty}</div>}

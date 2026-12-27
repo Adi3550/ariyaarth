@@ -1,0 +1,8 @@
+---
+// A photo only the owner can supply. The live build stops until it exists.
+import { LIVE } from '../data/site';
+const { src, alt, what, ratio } = Astro.props as { src: string | null; alt: string; what: string; ratio: string };
+if (!src && LIVE) throw new Error(`Cannot build the live site. Still needed from the owner: ${what}`);
+---
+{src ? <img src={src} alt={alt} loading="lazy" style={`width:100%;aspect-ratio:${ratio};object-fit:cover`} />
+  : <div class="photo" style={`width:100%;aspect-ratio:${ratio}`}>[NEED FROM OWNER: {what}]</div>}

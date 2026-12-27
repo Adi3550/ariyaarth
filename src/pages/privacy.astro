@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Page.astro';
+import { fullAddress, site } from '../data/site';
+---
+<Page title="Privacy policy" description="What AriyaArth Enterprises collects through this website, why, and how to have it corrected or deleted.">
+  <section class="band"><div class="wrap"><div class="prose">
+    <h1>Privacy policy</h1>
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>Enquiry form:</strong> your name, phone number, shop, town and message. We use them only to answer your enquiry.</li>
+      <li><strong>WhatsApp and calls:</strong> what you send or tell us. WhatsApp handles messages under its own privacy policy.</li>
+      <li><strong>Enquiry list:</strong> stays in your own browser until you send it on WhatsApp.</li>
+      <li><strong>Action counts:</strong> we count WhatsApp clicks, calls, forms sent and catalogue downloads. A count holds the action, the page and the time. It does not identify you, and we use no tracking cookies.</li>
+    </ul>
+    <h2>Who handles it</h2>
+    <p>The form is delivered to our email by Web3Forms. Google Maps loads only if you press “Show map”, and Google may then set its own cookies. We do not sell your details.</p>
+    <h2>Your choices</h2>
+    <p>You can ask to see, correct or delete your details, or withdraw your consent, at any time. Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={`tel:${site.phones[0].tel}`}>{site.phones[0].text}</a>.</p>
+    <h2>Who we are</h2>
+    <p>{site.name}, {fullAddress}.</p>
+  </div></div></section>
+</Page>

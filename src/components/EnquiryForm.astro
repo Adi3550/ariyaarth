@@ -1,0 +1,82 @@
+---
+import { LIVE, site, whatsappLink } from '../data/site';
+import Icon from './Icon.astro';
+---
+<form class="enquiry" action="https://api.web3forms.com/submit" method="POST" data-enquiry>
+  <input type="hidden" name="access_key" value={site.formKey} />
+  <input type="hidden" name="subject" value={`${LIVE ? '' : '[TEST SITE] '}Wholesale enquiry from ariyaarth.in`} />
+  <div class="trap" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" /></label></div>
+  <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required /></div>
+  <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[+0-9 \-]{10,20}" title="At least 10 digits" required /></div>
+  <div class="field full"><label for="f-shop">Shop name and town</label><input id="f-shop" name="shop" autocomplete="organization" maxlength="120" required /></div>
+  <div class="field full"><label for="f-need">What do you need?</label><textarea id="f-need" name="message" rows="3" maxlength="1500" required></textarea></div>
+  <p class="full small soft">We use these details only to answer your enquiry. See our <a href="/privacy/">privacy policy</a>.</p>
+  <button class="btn navy full" type="submit">Send enquiry</button>
+  <div class="full result bad" role="alert" tabindex="-1" data-bad hidden>
+    <p><strong>Your enquiry was not sent.</strong> Your details are still here. Try again, or reach us now:</p>
+    <div class="row">
+      <a class="btn wa" href={whatsappLink()} data-wa><Icon name="chat" />Send on WhatsApp</a>
+      <a class="btn" href={`tel:${site.phones[0].tel}`}><Icon name="phone" size={20} />Call {site.phones[0].text}</a>
+    </div>
+  </div>
+</form>
+<div class="result good" role="status" tabindex="-1" data-good hidden>
+  <h3>Your enquiry has been sent</h3>
+  <p>We will reply by phone or WhatsApp.</p>
+  <button class="btn" type="button" data-again>Send another enquiry</button>
+</div>
+
+<script>
+  import { track } from '../lib/track';
+
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry]')!;
+  const bad = document.querySelector<HTMLElement>('[data-bad]')!;
+  const good = document.querySelector<HTMLElement>('[data-good]')!;
+  const wa = document.querySelector<HTMLAnchorElement>('[data-wa]')!;
+  const button = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    bad.hidden = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    const data = new FormData(form);
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
+    try {
+      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: stop.signal });
+      const reply = await res.json();
+      // Only a clear yes from the form service counts as sent.
+      if (!res.ok || reply.success !== true) throw new Error(reply.message ?? String(res.status));
+      form.reset();
+      form.hidden = true;
+      good.hidden = false;
+      good.focus();
+      track('form_sent');
+    } catch (err) {
+      console.error('Enquiry not sent:', err);
+      const text = ['Hello AriyaArth, I would like to make a wholesale enquiry.', '', `Name: ${data.get('name')}`, `Phone: ${data.get('phone')}`, `Shop: ${data.get('shop')}`, `Need: ${data.get('message')}`].join('\n');
+      const link = new URL(wa.href);
+      link.searchParams.set('text', text);
+      wa.href = link.href.replace(/\+/g, '%20');
+      bad.hidden = false;
+      bad.focus();
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      button.textContent = 'Send enquiry';
+    }
+  });
+  document.querySelector('[data-again]')!.addEventListener('click', () => {
+    good.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLInputElement>('#f-name')!.focus();
+  });
+</script>
+<style>
+  .enquiry { display: grid; gap: 18px; }
+  @media (min-width: 600px) { .enquiry { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
+  .trap { position: absolute; left: -9999px; }
+  .result { background: #fff; padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; border: 2px solid var(--navy); }
+  .bad { border-color: var(--madder); }
+</style>

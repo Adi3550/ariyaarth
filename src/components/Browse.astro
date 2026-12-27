@@ -1,0 +1,80 @@
+---
+// The product list with search and filters. Works on the full list and inside one category.
+import type { Product } from '../lib/catalogue';
+import Card from './Card.astro';
+import { categories, whatsappLink } from '../data/site';
+const { products, inCategory = false } = Astro.props as { products: Product[]; inCategory?: boolean };
+const uniq = (v: (string | null)[]) => [...new Set(v.filter(Boolean) as string[])];
+const SIZE = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+const rank = (s: string) => (SIZE.indexOf(s) + 1 || 99);
+const filters = [
+  !inCategory && { key: 'category', label: 'Category', options: categories.filter((c) => products.some((p) => p.category === c.slug)).map((c) => [c.slug, c.name]) },
+  { key: 'brand', label: 'Brand', options: uniq(products.map((p) => p.brand)).sort().map((v) => [v, v]) },
+  { key: 'sizes', label: 'Size', options: uniq(products.flatMap((p) => p.sizes)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map((v) => [v, v]) },
+  { key: 'gender', label: 'For', options: uniq(products.map((p) => p.gender)).sort().map((v) => [v, v]) },
+].filter((f) => f && f.options.length > 1) as { key: string; label: string; options: string[][] }[];
+---
+{products.length ? (
+  <form class="find" id="search" role="search" data-find>
+    <div class="field q"><label for="q">Search products</label><input id="q" name="q" type="search" placeholder="Try “track pant” or “tshirt”" autocomplete="off" enterkeyhint="search" /></div>
+    {filters.map((f) => (
+      <div class="field"><label for={`by-${f.key}`}>{f.label}</label>
+        <select id={`by-${f.key}`} name={f.key}><option value="">All</option>{f.options.map(([v, t]) => <option value={v}>{t}</option>)}</select></div>
+    ))}
+  </form>
+  <p class="count" role="status" data-count></p>
+  <ul class="plain cards">{products.map((p) => <Card product={p} />)}</ul>
+  <div class="stack none" data-none hidden>
+    <h2>Nothing matches that</h2>
+    <p>Try fewer filters, or ask us. We may have it in the showroom.</p>
+    <div class="row"><button class="btn" type="button" data-clear>Clear search and filters</button><a class="btn wa" href={whatsappLink()}>Ask on WhatsApp</a></div>
+  </div>
+) : (
+  <div class="stack"><p class="lead">Our product list is being added. Ask us on WhatsApp for what is in stock today.</p><a class="btn wa" href={whatsappLink()}>Ask on WhatsApp</a></div>
+)}
+
+<script>
+  import { matches } from '../lib/search';
+
+  const form = document.querySelector<HTMLFormElement>('[data-find]');
+  if (form) {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    const count = document.querySelector('[data-count]')!;
+    const none = document.querySelector<HTMLElement>('[data-none]')!;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
+
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) { const f = field(k); if (f) f.value = v; }
+
+    const run = (save = true) => {
+      const data = new FormData(form);
+      let shown = 0;
+      for (const card of cards) {
+        let ok = matches(String(data.get('q') ?? ''), card.dataset.text!);
+        for (const k of ['category', 'brand', 'gender']) { const v = data.get(k); if (v && card.dataset[k] !== v) ok = false; }
+        const size = data.get('sizes');
+        if (size && !card.dataset.sizes!.split('|').includes(String(size))) ok = false;
+        card.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? 'product' : 'products'}`;
+      none.hidden = shown > 0;
+      if (save) {
+        const q = new URLSearchParams([...data].filter(([, v]) => v) as [string, string][]).toString();
+        try { history.replaceState(null, '', q ? `?${q}` : location.pathname); } catch { /* the filter still works */ }
+      }
+    };
+    form.addEventListener('input', () => run());
+    form.addEventListener('submit', (e) => { e.preventDefault(); run(); (document.activeElement as HTMLElement)?.blur(); });
+    document.querySelector('[data-clear]')!.addEventListener('click', () => { form.reset(); run(); field('q')!.focus(); });
+    run(false);
+    if (location.hash === '#search') field('q')!.focus({ preventScroll: true });
+  }
+</script>
+<style>
+  .find { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .q { grid-column: 1 / -1; }
+  @media (min-width: 900px) { .find { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: 2fr; } .q { grid-column: auto; } }
+  .count { margin: 24px 0 16px; }
+  .none { padding: 24px 0; }
+</style>

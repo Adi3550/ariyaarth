@@ -1,0 +1,14 @@
+---
+import EnquiryForm from './EnquiryForm.astro';
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../data/site';
+const { heading = 'Tell us what your shop needs' } = Astro.props;
+---
+<section class="grey band"><div class="wrap two">
+  <div class="stack">
+    <h2>{heading}</h2>
+    <p class="lead">Send your list on WhatsApp, or call {site.phones.map((p, i) => <>{i > 0 && ' or '}<a href={`tel:${p.tel}`} style="white-space:nowrap">{p.text}</a></>)}.</p>
+    <a class="btn wa wide" href={whatsappLink()}><Icon name="chat" />Start on WhatsApp</a>
+  </div>
+  <div><EnquiryForm /></div>
+</div></section>

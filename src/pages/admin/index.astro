@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/public-sans/wght.css';
+import '../../styles/global.css';
+import { brands, categories } from '../../data/site';
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin | AriyaArth</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header><img src="/brand/horizontal-navy.svg" alt="AriyaArth" width="178" height="35" /><button class="btn" id="logout" hidden>Log out</button></header>
+      <p id="say" role="status" tabindex="-1" hidden></p>
+
+      <section id="setup" hidden><h1>Admin is not connected yet</h1><p class="lead">It needs a Supabase project. The steps are in the README.</p></section>
+
+      <form id="login" hidden>
+        <h1>Admin login</h1>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required /></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required /></div>
+        <button class="btn navy" type="submit">Log in</button>
+      </form>
+
+      <section id="home" hidden>
+        <div class="top"><h1>Products</h1><div class="row"><button class="btn" id="new">Add product</button><button class="btn navy" id="publish">Update website</button></div></div>
+        <p class="small soft">Changes save here at once. Press “Update website” to show them to visitors, which takes a few minutes.</p>
+        <ul class="plain" id="rows"></ul>
+        <h2>Last 30 days</h2>
+        <dl id="counts"></dl>
+      </section>
+
+      <form id="edit" hidden>
+        <h1 id="edit-title">Add product</h1>
+        <div class="grid">
+          <div class="field full"><label for="name">Product name</label><input id="name" name="name" minlength="2" maxlength="120" required /></div>
+          <div class="field"><label for="category">Category</label><select id="category" name="category" required>{categories.map((c) => <option value={c.slug}>{c.name}</option>)}</select></div>
+          <div class="field"><label for="brand">Brand</label><input id="brand" name="brand" list="brands" maxlength="60" /><datalist id="brands">{brands.map((b) => <option value={b.name} />)}</datalist></div>
+          <div class="field"><label for="gender">For</label><select id="gender" name="gender"><option value="">Not set</option><option>Men</option><option>Women</option><option>Unisex</option></select></div>
+          <div class="field"><label for="stock">Stock</label><select id="stock" name="stock"><option value="available">Available</option><option value="limited">Limited stock</option><option value="out">Out of stock</option></select></div>
+          <div class="field"><label for="colours">Colours, separated by commas</label><input id="colours" name="colours" placeholder="Navy, Black, Grey" /></div>
+          <div class="field"><label for="sizes">Sizes, separated by commas</label><input id="sizes" name="sizes" placeholder="M, L, XL, XXL" /></div>
+          <div class="field"><label for="pack_quantity">Pieces in a pack</label><input id="pack_quantity" name="pack_quantity" type="number" inputmode="numeric" min="1" max="10000" /></div>
+          <div class="field"><label for="minimum_order">Minimum order</label><input id="minimum_order" name="minimum_order" maxlength="80" placeholder="2 packs" /></div>
+          <div class="field full"><label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="1000"></textarea></div>
+          <div class="field full"><label for="files">Photos (up to 8)</label><input id="files" type="file" accept="image/*" multiple /><ul class="plain" id="photos"></ul></div>
+          <label class="tick"><input type="checkbox" name="is_new" /> Show in New arrivals</label>
+          <label class="tick"><input type="checkbox" name="published" /> Show on the website</label>
+        </div>
+        <div class="row"><button class="btn navy" type="submit">Save product</button><button class="btn" type="button" id="cancel">Cancel</button><button class="btn" type="button" id="remove" hidden>Delete product</button></div>
+        <div id="sure" hidden><p><strong>Delete this product for good?</strong> To hide it instead, untick “Show on the website”.</p><div class="row"><button class="btn navy" type="button" id="yes">Yes, delete</button><button class="btn" type="button" id="no">Keep it</button></div></div>
+      </form>
+    </main>
+    <script src="../../scripts/admin.ts"></script>
+  </body>
+</html>
+<style is:global>
+  body { padding-bottom: 60px !important; }
+  main.wrap { max-width: 960px; }
+  main header { display: flex; justify-content: space-between; align-items: center; min-height: 80px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+  main h1 { font-size: 34px; } #home h2 { font-size: 26px; margin: 44px 0 12px; }
+  #login { display: grid; gap: 18px; max-width: 420px; }
+  #edit, #setup { display: grid; gap: 22px; }
+  .grid { display: grid; gap: 18px; } @media (min-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
+  .tick { display: flex; gap: 12px; align-items: center; min-height: 48px; font-weight: 600; } .tick input { width: 24px; height: 24px; accent-color: var(--navy); }
+  .top { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-bottom: 14px; }
+  #say { background: var(--grey); padding: 14px 18px; margin-bottom: 20px; font-weight: 600; } #say.bad { background: #fff; border: 2px solid var(--madder); }
+  #rows { margin-top: 20px; border-top: 1px solid var(--line); }
+  #rows li { display: grid; grid-template-columns: 64px 1fr; gap: 6px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 700px) { #rows li { grid-template-columns: 64px 1fr 190px 90px; } }
+  #rows .pic { width: 64px; height: 64px; object-fit: cover; background: #dde3eb; } #rows select { min-height: 48px; }
+  @media (max-width: 699px) { #rows select, #rows .btn { grid-column: 2; } }
+  #photos { display: flex; flex-wrap: wrap; gap: 12px; } #photos li { width: 120px; } #photos img { width: 120px; height: 120px; object-fit: cover; } #photos button { min-height: 44px; width: 100%; border: 0; background: none; color: var(--navy); text-decoration: underline; font: 500 16px var(--body); cursor: pointer; }
+  #counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 0; } #counts dt { font-size: 16px; color: var(--soft); } #counts dd { margin: 0; font: 700 34px var(--head); }
+</style>

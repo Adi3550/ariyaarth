@@ -1,0 +1,18 @@
+---
+import Page from '../../layouts/Page.astro';
+import Need from '../../components/Need.astro';
+import Enquire from '../../components/Enquire.astro';
+import { LIVE, towns } from '../../data/site';
+export const getStaticPaths = () => towns.filter((t) => t.details || !LIVE).map((t) => ({ params: { town: t.slug }, props: { t } }));
+const { t } = Astro.props;
+const d = t.details;
+---
+<Page title={`Wholesale garments in ${t.name}`} description={`Wholesale garment delivery to retail shops in ${t.name}, Goa: delivery days, charges and how to order from AriyaArth.`} message={`Hello AriyaArth, my shop is in ${t.name}. I would like to make a wholesale enquiry.`}>
+  <section class="band"><div class="wrap prose" style="margin-inline:0;max-width:none">
+    <h1>Wholesale garments for shops in {t.name}</h1>
+    <h2>Delivery days</h2><p>{d?.days ?? <Need what={`delivery days for ${t.name}`} />}</p>
+    <h2>Delivery charge</h2><p>{d?.charge ?? <Need what={`delivery charge for ${t.name}`} />}</p>
+    <h2>Good to know</h2><p>{d?.notes ?? <Need what={`something true only of ${t.name}, such as the route, order cut-off or what shops there buy most`} />}</p>
+  </div></section>
+  <Enquire heading={`Order for your shop in ${t.name}`} />
+</Page>

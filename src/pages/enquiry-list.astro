@@ -1,0 +1,92 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<Page hidden title="Your enquiry list" description="Review the products and quantities you picked, then send them to AriyaArth in one WhatsApp message.">
+  <section class="band"><div class="wrap" data-number={site.whatsapp} data-page>
+    <h1>Your enquiry list</h1>
+    <div class="stack" data-empty style="margin-top:20px">
+      <p class="lead">Your list is empty. Add products and quantities, then send everything in one message.</p>
+      <a class="btn navy" href="/products/">See products</a>
+    </div>
+    <div class="two" data-full hidden>
+      <ul class="plain" data-lines></ul>
+      <form class="stack" data-send>
+        <p class="lead">We reply with price, stock and delivery date. You pay nothing online.</p>
+        <div class="field"><label for="l-shop">Shop name</label><input id="l-shop" name="shop" autocomplete="organization" maxlength="80" /></div>
+        <div class="field"><label for="l-town">Town</label><input id="l-town" name="town" autocomplete="address-level2" maxlength="60" /></div>
+        <div class="field"><label for="l-note">Anything else?</label><textarea id="l-note" name="note" rows="2" maxlength="400"></textarea></div>
+        <a class="btn wa wide" data-wa href={`https://wa.me/${site.whatsapp}`}><Icon name="chat" />Send list on WhatsApp</a>
+        <button class="btn wide" type="button" data-clear>Clear list</button>
+      </form>
+    </div>
+  </div></section>
+  <template data-row>
+    <li><div class="what"><span class="name"></span><span class="soft"></span></div>
+      <div class="edit"><button type="button" class="step" data-less>−</button><input type="number" inputmode="numeric" min="1" max="9999" /><button type="button" class="step" data-more>+</button><button type="button" class="drop">Remove</button></div>
+      <p class="small soft total"></p></li>
+  </template>
+</Page>
+<script>
+  import { amount, describe, message, read, write, type Line } from '../lib/list';
+  const $ = <T extends Element>(s: string, el: ParentNode = document) => el.querySelector<T>(s)!;
+  const root = $<HTMLElement>('[data-page]');
+  const form = $<HTMLFormElement>('[data-send]');
+  const row = $<HTMLTemplateElement>('[data-row]');
+  const wa = $<HTMLAnchorElement>('[data-wa]');
+  let lines: Line[] = read();
+
+  const link = () => {
+    const d = new FormData(form);
+    const who = { shop: String(d.get('shop')), town: String(d.get('town')), note: String(d.get('note')) };
+    wa.href = `https://wa.me/${root.dataset.number}?text=${encodeURIComponent(message(lines, who))}`;
+  };
+  const save = () => { write(lines); link(); };
+
+  function draw() {
+    $<HTMLElement>('[data-empty]').hidden = lines.length > 0;
+    $<HTMLElement>('[data-full]').hidden = lines.length === 0;
+    const list = $('[data-lines]');
+    list.replaceChildren(...lines.map((l, i) => {
+      const li = (row.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+      const what = `${l.name}, ${describe(l)}`;
+      $('.name', li).textContent = l.name;
+      $('.what .soft', li).textContent = describe(l);
+      const input = $<HTMLInputElement>('input', li);
+      const total = $('.total', li);
+      const set = (n: number) => {
+        lines[i].packs = Math.min(9999, Math.max(1, Math.floor(n) || 1));
+        input.value = String(lines[i].packs);
+        total.textContent = amount(lines[i]);
+        save();
+      };
+      input.value = String(l.packs);
+      total.textContent = amount(l);
+      input.setAttribute('aria-label', `Packs of ${what}`);
+      $('[data-less]', li).setAttribute('aria-label', `One pack less of ${what}`);
+      $('[data-more]', li).setAttribute('aria-label', `One pack more of ${what}`);
+      $('.drop', li).setAttribute('aria-label', `Remove ${what}`);
+      input.addEventListener('change', () => set(Number(input.value)));
+      $('[data-less]', li).addEventListener('click', () => set(lines[i].packs - 1));
+      $('[data-more]', li).addEventListener('click', () => set(lines[i].packs + 1));
+      $('.drop', li).addEventListener('click', () => { lines = lines.filter((_, n) => n !== i); save(); draw(); });
+      return li;
+    }));
+    link();
+  }
+  form.addEventListener('input', link);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('[data-clear]').addEventListener('click', () => { lines = []; save(); draw(); });
+  draw();
+</script>
+<style is:global>
+  ul[data-lines] { border-top: 1px solid var(--line); margin-top: 28px; }
+  [data-lines] li { display: grid; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  [data-lines] .what { display: grid; gap: 4px; }
+  [data-lines] .edit { display: flex; gap: 8px; align-items: center; }
+  [data-lines] input { width: 84px !important; text-align: center; }
+  .step { width: 52px; height: 52px; border: 2px solid var(--navy); background: #fff; color: var(--navy); font-size: 24px; cursor: pointer; }
+  .drop { min-height: 48px; border: 0; background: none; color: var(--navy); text-decoration: underline; font: 500 16px var(--body); cursor: pointer; margin-left: auto; }
+  [data-send] { margin-top: 28px; } [data-send] .field { width: 100%; }
+</style>

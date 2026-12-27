@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import Need from '../components/Need.astro';
+import Steps from '../components/Steps.astro';
+import Enquire from '../components/Enquire.astro';
+import { LIVE, site, towns } from '../data/site';
+const terms = [
+  { id: 'minimum', title: 'Minimum order', text: site.minimumOrder, need: 'minimum order' },
+  { id: 'delivery', title: 'Delivery', text: site.delivery, need: 'delivery days and charges' },
+  { id: 'payment', title: 'Payment', text: site.payment, need: 'accepted payment methods and credit terms', lead: 'You do not pay on this website.' },
+  { id: 'returns', title: 'Returns', text: site.returns, need: 'returns and exchange rules' },
+];
+---
+<Page title="How to order wholesale garments" description="How to order from AriyaArth: choose products, send your list on WhatsApp, confirm price and stock, then collect or get delivery to your shop.">
+  <section class="on-navy band"><div class="wrap"><h1 style="margin-bottom:36px">How to order</h1><Steps /></div></section>
+  <section class="band"><div class="wrap terms">
+    {terms.map((t) => (
+      <div id={t.id}><h2>{t.title}</h2><p>{t.lead} {t.text ?? <Need what={t.need} />}</p>
+        {t.id === 'delivery' && <p>We deliver to {towns.map((x, i) => <>{i > 0 && (i === towns.length - 1 ? ' and ' : ', ')}{x.details || !LIVE ? <a href={`/delivery/${x.slug}/`}>{x.name}</a> : x.name}</>)}.</p>}
+      </div>
+    ))}
+  </div></section>
+  <Enquire heading="Ready to order?" />
+</Page>
+<style>
+  .terms { display: grid; gap: 36px; } .terms h2 { font-size: 28px; margin-bottom: 10px; } .terms p + p { margin-top: 10px; }
+  @media (min-width: 900px) { .terms { grid-template-columns: 1fr 1fr; gap: 56px 96px; } }
+</style>
