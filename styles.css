@@ -55,3 +55,40 @@ header.scrolled {
 .header-icon-link {
   color: #1A2B4C !important;
 }
+
+/* --- URGENT FIXES --- */
+header { padding: 12px 0; }
+header.scrolled { padding: 8px 0; }
+.logo-img { height: 56px; }
+.mobile-nav-toggle { padding: 12px 7px; width: 44px; height: 44px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}
+.form-error {
+  margin-top: 20px;
+  padding: 16px;
+  border: 2px solid #B42318;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #0F172A;
+}
+.form-error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.form-error-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: #1A2B4C;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.form-submit-btn:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 1024px) {
+  .nav-menu { visibility: hidden; }
+  .nav-menu.active { visibility: visible; }
+}
+@media (max-width: 768px) {
+  .hero { padding-top: 100px !important; }
+}

@@ -34,11 +34,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleMenu = () => {
     mobileToggle.classList.toggle('active');
     navMenu.classList.toggle('active');
+    mobileToggle.setAttribute('aria-expanded', String(navMenu.classList.contains('active')));
     // Prevent background scrolling when menu is active
     document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : 'auto';
   };
 
   mobileToggle.addEventListener('click', toggleMenu);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+      toggleMenu();
+      mobileToggle.focus();
+    }
+  });
 
   // Close mobile drawer when clicking nav links
   navLinks.forEach(link => {
@@ -224,22 +231,37 @@ document.addEventListener('DOMContentLoaded', () => {
         return; // safeguard check
       }
 
-      // Display dynamic success toast feedback overlay immediately for UX
-      successToast.classList.add('active');
+      const submitBtn = document.getElementById('btn-submit-form');
+      const errorBox = document.getElementById('form-error');
+      errorBox.hidden = true;
+      submitBtn.disabled = true;
 
-      const formData = new FormData(enquiryForm);
-      
+      // Give up after 20 seconds so a stalled connection still ends in a clear message
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+
       try {
         const response = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
-          body: formData
+          headers: { Accept: 'application/json' },
+          body: new FormData(enquiryForm),
+          signal: controller.signal
         });
-        
-        if (!response.ok) {
-          console.error("Failed to send email via Web3Forms");
+        const result = await response.json();
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.message || `Form service answered ${response.status}`);
         }
+        successToast.classList.add('active');
+        successToast.focus();
       } catch (err) {
-        console.error("Error submitting form:", err);
+        console.error('Enquiry not sent:', err);
+        updateWhatsAppLink();
+        document.getElementById('error-whatsapp').href = waQuickBtn.href;
+        errorBox.hidden = false;
+        errorBox.focus();
+      } finally {
+        clearTimeout(timeout);
+        submitBtn.disabled = false;
       }
     });
   }
