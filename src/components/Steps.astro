@@ -1,5 +1,11 @@
 ---
-import { steps } from '../data/site';
+import { steps as all } from '../data/site';
+import { hasProducts } from '../lib/catalogue';
+const steps = (await hasProducts()) ? all : [
+  { title: 'Choose', text: 'Decide which garments, sizes and quantities you need.' },
+  { title: 'Send', text: 'Message us on WhatsApp or use the enquiry form.' },
+  ...all.slice(2),
+];
 const { pairs = false } = Astro.props as { pairs?: boolean };
 ---
 <ol class:list={['plain', { pairs }]}>

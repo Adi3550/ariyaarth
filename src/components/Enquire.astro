@@ -2,13 +2,28 @@
 import EnquiryForm from './EnquiryForm.astro';
 import Icon from './Icon.astro';
 import { site, whatsappLink } from '../data/site';
-const { heading = 'Tell us what your shop needs' } = Astro.props;
+// `short` leaves the form to the Contact page.
+const { heading = 'Tell us what your shop needs', short = false } = Astro.props;
 ---
+{short ? (
+<section class="grey band"><div class="wrap stack">
+  <h2>{heading}</h2>
+  <div class="row" style="width:100%">
+    <a class="btn wa ask" href={whatsappLink()}><Icon name="chat" />Ask on WhatsApp</a>
+    <a class="btn" href="/contact/#enquiry">Send an enquiry</a>
+  </div>
+</div></section>
+) : (
 <section class="grey band"><div class="wrap two">
   <div class="stack">
     <h2>{heading}</h2>
-    <p class="lead">Send your list on WhatsApp, or call {site.phones.map((p, i) => <>{i > 0 && ' or '}<a href={`tel:${p.tel}`} style="white-space:nowrap">{p.text}</a></>)}.</p>
-    <a class="btn wa wide" href={whatsappLink()}><Icon name="chat" />Start on WhatsApp</a>
+    <p class="lead">Send this form, or call {site.phones.map((p, i) => <>{i > 0 && ' or '}<a href={`tel:${p.tel}`} style="white-space:nowrap">{p.text}</a></>)}.</p>
+    <a class="btn wa ask" href={whatsappLink()}><Icon name="chat" />Ask on WhatsApp</a>
   </div>
   <div><EnquiryForm /></div>
 </div></section>
+)}
+<style>
+  /* Phones already have WhatsApp in the bar at the bottom. */
+  @media (max-width: 899px) { .ask { display: none; } }
+</style>

@@ -32,6 +32,9 @@ export function getProducts(): Promise<Product[]> {
   return cache;
 }
 
+/** Until there are products, the site asks shops to send their needs instead of building a list. */
+export const hasProducts = async () => (await getProducts()).length > 0;
+
 async function load(): Promise<Product[]> {
   const url = import.meta.env.PUBLIC_SUPABASE_URL;
   const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;

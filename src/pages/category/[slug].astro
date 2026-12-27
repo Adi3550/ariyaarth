@@ -1,16 +1,29 @@
 ---
 import PageHead from '../../components/PageHead.astro';
 import Page from '../../layouts/Page.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
 import Browse from '../../components/Browse.astro';
-import { categories } from '../../data/site';
+import { categories, whatsappLink } from '../../data/site';
 import { getProducts } from '../../lib/catalogue';
 export const getStaticPaths = () => categories.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 const { c } = Astro.props;
 const products = (await getProducts()).filter((p) => p.category === c.slug);
+const word = c.name.toLowerCase().replace('t-shirts', 'T-shirts');
+const ask = `Hello AriyaArth, please send me sizes, colours and wholesale prices for ${word}.`;
 ---
-<Page title={`Wholesale ${c.name.toLowerCase().replace('t-shirts', 'T-shirts')} in Goa`} description={`${c.name} in bulk for retail shops in Goa. See sizes, colours and pack quantities, then ask AriyaArth for wholesale prices on WhatsApp.`} message={`Hello AriyaArth, please send me wholesale prices for ${c.name.toLowerCase()}.`}>
+<Page hidden={!products.length} title={`Wholesale ${c.name.toLowerCase().replace('t-shirts', 'T-shirts')} in Goa`} description={`${c.name} in bulk for retail shops in Goa. See sizes, colours and pack quantities, then ask AriyaArth for wholesale prices on WhatsApp.`} message={ask}>
   <PageHead title={c.name}><p class="small" slot="above"><a href="/products/">All products</a></p></PageHead>
   <section class="band"><div class="wrap">
-    <Browse products={products} inCategory />
+    {products.length ? <Browse products={products} inCategory /> : (
+      <div class:list={[{ two: c.photo }]}>
+        {c.photo && <Photo photo={{ src: `/photos/${c.photo}-1024.webp`, small: `/photos/${c.photo}-480.webp` }} alt={c.alt} sizes="(min-width: 900px) 46vw, 100vw" ratio="1" focus={c.focus} eager />}
+        <div class="stack">
+          <h2>Ask what is in stock today</h2>
+          <p class="lead">Tell us the sizes, colours and quantity your shop needs. We reply with price and availability.</p>
+          <a class="btn wa wide" href={whatsappLink(ask)}><Icon name="chat" />Ask about {word}</a>
+        </div>
+      </div>
+    )}
   </div></section>
 </Page>

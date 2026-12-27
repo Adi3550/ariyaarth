@@ -1,16 +1,17 @@
 ---
 import PageHead from '../../components/PageHead.astro';
 import Page from '../../layouts/Page.astro';
+import Categories from '../../components/Categories.astro';
 import Browse from '../../components/Browse.astro';
 import { getProducts } from '../../lib/catalogue';
 const products = await getProducts();
 ---
 <Page title="Wholesale garments: all products" description="Browse T-shirts, trackpants, joggers, shorts, innerwear, socks and handkerchiefs by category, brand, size and gender, then ask for wholesale prices.">
   <PageHead title="Products">
-    <p class="lead">Add what your shop needs to one list and send it to us on WhatsApp.</p>
+    <p class="lead">{products.length ? 'Add what your shop needs to one list and send it to us on WhatsApp.' : 'Choose a category and ask us for today’s sizes, colours and prices.'}</p>
     {products.length > 0 && <a class="btn clear" href="/catalogue.pdf" download="AriyaArth-catalogue.pdf">Download catalogue (PDF)</a>}
   </PageHead>
   <section class="band"><div class="wrap">
-    <Browse products={products} />
+    {products.length ? <Browse products={products} /> : <Categories />}
   </div></section>
 </Page>

@@ -3,7 +3,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/public-sans/wght.css';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
-import { getProducts } from '../lib/catalogue';
+import { hasProducts } from '../lib/catalogue';
 import { LIVE, site, whatsappLink } from '../data/site';
 
 interface Props {
@@ -24,7 +24,7 @@ const nav = [
   ['/about/', 'About'],
   ['/contact/', 'Contact'],
 ];
-const hasProducts = (await getProducts()).length > 0;
+const stocked = await hasProducts();
 const here = Astro.url.pathname;
 const business = {
   '@context': 'https://schema.org',
@@ -33,7 +33,7 @@ const business = {
   name: site.name,
   url: `${site.url}/`,
   image: `${site.url}/og.jpg`,
-  logo: `${site.url}/brand/profile-picture.svg`,
+  logo: `${site.url}/icon-512.png`,
   telephone: site.phones[0].tel,
   email: site.email,
   address: {
@@ -68,7 +68,9 @@ const socials = [
     <meta property="og:image" content={new URL(image, site.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#14264a" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(business)} />}
   </head>
@@ -82,7 +84,7 @@ const socials = [
       </nav>
       <div class="tools">
         <a class="list" href="/enquiry-list/" data-list hidden>List (<span data-list-count>0</span>)</a>
-        <a class="icon" href="/products/#search" aria-label="Search products"><Icon name="search" size={24} /></a>
+        {stocked && <a class="icon" href="/products/#search" aria-label="Search products"><Icon name="search" size={24} /></a>}
         <button class="icon" type="button" id="menu-button" aria-controls="menu" aria-expanded="false" aria-label="Menu">
           <span class="when-closed"><Icon name="menu" size={26} /></span><span class="when-open"><Icon name="close" size={26} /></span>
         </button>
@@ -96,7 +98,7 @@ const socials = [
         <a href="/"><img src="/brand/horizontal-white.svg" alt="AriyaArth home" width="204" height="40" loading="lazy" /></a>
         <nav aria-label="Footer">
           {nav.map(([href, text]) => <a href={href}>{text}</a>)}
-          {hasProducts && <a href="/catalogue.pdf" download="AriyaArth-catalogue.pdf">Catalogue (PDF)</a>}
+          {stocked && <a href="/catalogue.pdf" download="AriyaArth-catalogue.pdf">Catalogue (PDF)</a>}
           <a href="/privacy/">Privacy policy</a>
           {socials.map(([href, text]) => <a href={href}>{text}</a>)}
         </nav>

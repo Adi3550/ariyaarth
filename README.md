@@ -28,5 +28,11 @@ Admin page: `/admin/`. Supabase's free plan pauses a project after a week withou
 
 ## Going live
 
-Only after the owner approves. In Render set the build command to `npm ci && npm run build:live`, the publish directory to `dist`, and Node to 22 or later. Then merge into `main`.
-To go back, redeploy the previous version in Render.
+Only after the owner approves:
+
+    npm run release        # builds the live version and commits it to a local `main`
+    git push origin main   # ariyaarth.in changes about a minute later
+
+`main` holds only the built files, because Render serves that branch as it is, with no build step. The source is on the `redesign` branch. To go back, revert the last commit on `main` and push. The old site is on the `urgent-fixes` branch.
+
+"Update website" in the admin page needs Render to build the site itself. When the admin login is connected, change Render to build the `redesign` branch with `npm ci && npm run build:live`, publish directory `dist`, Node 22 or later.

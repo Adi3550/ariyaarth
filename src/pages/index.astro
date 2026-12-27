@@ -1,27 +1,24 @@
 ---
 import Page from '../layouts/Page.astro';
-import Photo from '../components/Photo.astro';
+import Categories from '../components/Categories.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
 import BrandLogo from '../components/BrandLogo.astro';
 import Steps from '../components/Steps.astro';
 import Showroom from '../components/Showroom.astro';
 import Enquire from '../components/Enquire.astro';
-import { brands, categories, site, towns, whatsappLink } from '../data/site';
+import { brands, site, towns, whatsappLink } from '../data/site';
 import { getProducts } from '../lib/catalogue';
 
 const fresh = (await getProducts()).filter((p) => p.is_new).slice(0, 4);
-// These four lead with a large photo. The rest are plain links.
-const big: string[] = ['t-shirts', 'trackpants', 'joggers', 'shorts'];
-const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n}-480.webp` });
 ---
 <Page schema title="AriyaArth | Wholesale garments in Goa" description="Wholesale T-shirts, trackpants, joggers, innerwear and socks for retail shops in Goa. Send your list on WhatsApp or visit our Chimbel showroom.">
   <section class="hero on-navy">
     <div class="words">
       <h1>Wholesale garments for Goa’s shops</h1>
-      <p class="lead">T-shirts, trackpants, innerwear and more, supplied in bulk from our Chimbel showroom.</p>
+      <p class="lead">T-shirts, trackpants, innerwear and more, in bulk from our Chimbel showroom.</p>
       <div class="row">
-        <a class="btn" href={whatsappLink()}><Icon name="chat" />Ask for prices on WhatsApp</a>
+        <a class="btn ask" href={whatsappLink()}><Icon name="chat" />Ask for prices on WhatsApp</a>
         <a class="btn clear see" href="/products/">See products</a>
       </div>
     </div>
@@ -38,16 +35,7 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
 
   <section class="band grey"><div class="wrap">
     <h2>What we supply</h2>
-    <ul class="plain cats">
-      {categories.map((c) => (
-        <li class={big.includes(c.slug) ? 'big' : 'line'}>
-          <a href={`/category/${c.slug}/`}>
-            {big.includes(c.slug) && <span class="thumb"><Photo photo={pic(c.photo!)} alt="" sizes="(min-width: 900px) 24vw, 46vw" focus={c.focus} ratio="3 / 4" /></span>}
-            <span class="name">{c.name}</span><Icon name="arrow" />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div style="margin-top:clamp(26px,3vw,44px)"><Categories /></div>
   </div></section>
 
   {fresh.length > 0 && (
@@ -62,7 +50,7 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
     <div>
       <h2>How ordering works</h2>
       <Steps pairs />
-      <p class="small">You do not pay on this website. <a href="/how-to-order/" style="color:#fff">More about ordering</a></p>
+      <p><a href="/how-to-order/" style="color:#fff">More about ordering</a></p>
     </div>
   </section>
 
@@ -70,7 +58,6 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
     <div class="stack" style="align-items:stretch">
       <h2>Where we deliver</h2>
       <ul class="plain towns">{towns.map((t) => <li class="name">{t}</li>)}</ul>
-      <p class="soft">Shop somewhere else in Goa? <a href={whatsappLink('Hello AriyaArth, do you deliver to my town?')}>Ask us on WhatsApp</a>.</p>
     </div>
     <div class="stack">
       <h2>Visit the showroom</h2>
@@ -89,7 +76,8 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
   .pic { position: relative; }
   .pic > img { width: 100%; height: clamp(300px, 84vw, 460px); object-fit: cover; object-position: 50% 78%; }
   .pic .label { position: absolute; left: var(--gutter); bottom: 0; max-width: calc(100% - 2 * var(--gutter)); }
-  @media (max-width: 599px) { .see { display: none; } }
+  /* On phones the bar at the bottom already holds the one WhatsApp button. */
+  @media (max-width: 899px) { .ask { display: none; } .see { background: #fff; color: var(--navy); } }
   @media (min-width: 900px) {
     .hero { display: grid; grid-template-columns: 46fr 54fr; min-height: clamp(540px, 50vw, 780px); }
     .words { justify-content: center; gap: 26px; padding-right: 40px; padding-left: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))); }
@@ -107,21 +95,6 @@ const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n
     .brands { grid-template-columns: 1fr 3.4fr; align-items: center; gap: 48px; padding-block: 0; }
     .brands ul { grid-template-columns: repeat(4, 1fr); border: 0; border-left: 1px solid var(--line); }
     .brands li { height: 190px; padding: 48px 32px; }
-  }
-
-  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; margin-top: 26px; }
-  .cats a { display: grid; grid-template-columns: 1fr 24px; gap: 12px 8px; align-items: center; text-decoration: none; }
-  .cats a:hover .name { text-decoration: underline; }
-  .thumb { grid-column: 1 / -1; }
-  .big { order: -1; }
-  .line { grid-column: 1 / -1; margin-top: -26px; }
-  .line a { min-height: 64px; border-bottom: 1px solid #b9c4d2; }
-  @media (max-width: 899px) { .line:nth-child(5) { margin-top: 0; border-top: 1px solid #b9c4d2; } }
-  @media (min-width: 900px) {
-    .cats { grid-template-columns: repeat(4, 1fr); gap: 40px 24px; margin-top: 44px; }
-    .cats .name { font-size: 24px; }
-    .line { grid-column: auto; margin: 0; }
-    .line a { border: 0; border-top: 2px solid var(--navy); }
   }
 
   .how > img { width: 100%; height: 72vw; object-fit: cover; }

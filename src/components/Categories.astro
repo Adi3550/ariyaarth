@@ -1,0 +1,34 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { categories } from '../data/site';
+// These four lead with a large photo. The rest are plain links.
+const big: string[] = ['t-shirts', 'trackpants', 'joggers', 'shorts'];
+const pic = (n: string) => ({ src: `/photos/${n}-1024.webp`, small: `/photos/${n}-480.webp` });
+---
+<ul class="plain cats">
+  {categories.map((c) => (
+    <li class={big.includes(c.slug) ? 'big' : 'line'}>
+      <a href={`/category/${c.slug}/`}>
+        {big.includes(c.slug) && <span class="thumb"><Photo photo={pic(c.photo!)} alt="" sizes="(min-width: 900px) 24vw, 46vw" focus={c.focus} ratio="3 / 4" /></span>}
+        <span class="name">{c.name}</span><Icon name="arrow" />
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; }
+  .cats a { display: grid; grid-template-columns: 1fr 24px; gap: 12px 8px; align-items: center; text-decoration: none; }
+  .cats a:hover .name { text-decoration: underline; }
+  .thumb { grid-column: 1 / -1; }
+  .big { order: -1; }
+  .line { grid-column: 1 / -1; margin-top: -26px; }
+  .line a { min-height: 64px; border-bottom: 1px solid #b9c4d2; }
+  @media (max-width: 899px) { .line:nth-child(5) { margin-top: 0; border-top: 1px solid #b9c4d2; } }
+  @media (min-width: 900px) {
+    .cats { grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
+    .cats .name { font-size: 24px; }
+    .line { grid-column: auto; margin: 0; }
+    .line a { border: 0; border-top: 2px solid var(--navy); }
+  }
+</style>
