@@ -21,7 +21,7 @@ try {
   if (!process.env.PUBLIC_SUPABASE_URL) for (const f of ['admin', 'catalogue.pdf']) rmSync(join(out, f), { recursive: true, force: true });
   if (!existsSync(join(out, 'index.html'))) throw new Error('The build is empty.');
   run('git', ['add', '-A'], out);
-  run('git', ['commit', '-m', `Release ${source}`], out);
+  run('git', ['commit', '-m', `Release ${source}`, '-m', process.env.RELEASE_NOTE ?? 'Built from the redesign branch'], out);
   console.log(`Release ${source} is ready on main: ${readdirSync(out).length} items. Publish with: git push origin main`);
 } finally {
   run('git', ['worktree', 'remove', '--force', out]);
